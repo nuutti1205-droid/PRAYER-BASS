@@ -1,0 +1,37 @@
+name: Build PRAYER BASS VST3
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install JUCE
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Compile VST3
+        run: cmake --build build --config Release
+
+      - name: Package plugin
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package
+          Compress-Archive -Path "build/PRAYER_BASS_artefacts/Release/VST3/PRAYER BASS.vst3" -DestinationPath package/PRAYER-BASS-Windows.zip
+
+      - name: Upload finished plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRAYER-BASS-Windows
+          path: package/PRAYER-BASS-Windows.zip
